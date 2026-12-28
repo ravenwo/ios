@@ -1,0 +1,47 @@
+name: Raven
+options:
+  bundleIdPrefix: tools.raven
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.3.7"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Raven:
+    type: application
+    platform: iOS
+    sources:
+      - path: Raven
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tools.raven.ios
+        PRODUCT_NAME: Raven
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Raven
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES
+    scheme:
+      testTargets:
+        - RavenTests
+  RavenTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: RavenTests
+    dependencies:
+      - target: Raven
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tools.raven.ios.tests
+        GENERATE_INFOPLIST_FILE: YES

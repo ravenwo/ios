@@ -4,8 +4,8 @@
 # Usage: scripts/build.sh [simulator|device|test]
 #   simulator  build for the iOS Simulator (default, needs no signing)
 #   device     build a Release app for a device (needs a signing team in Xcode)
-#   test       run the unit tests on the iOS Simulator (edit the device name
-#              below when your Xcode has no "iPhone 17" simulator)
+#   test       run the unit tests on the iOS Simulator (uses the newest
+#              available iPhone simulator)
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -28,8 +28,9 @@ case "$mode" in
             -destination 'generic/platform=iOS' build
         ;;
     test)
+        simulator="$(python3 scripts/simulator-udid.py)"
         xcodebuild -project Raven.xcodeproj -scheme Raven \
-            -destination 'platform=iOS Simulator,name=iPhone 17' test
+            -destination "platform=iOS Simulator,id=$simulator" test
         ;;
     *)
         echo "usage: $0 [simulator|device|test]" >&2

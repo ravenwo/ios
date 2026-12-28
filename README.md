@@ -65,8 +65,8 @@ pull request. It builds the app, runs the unit tests on the iOS Simulator, and
 keeps the IPA as the `raven-ios-ipa` workflow artifact.
 
 The workflow builds an **unsigned IPA** on GitHub's macOS 26 runner with the
-latest Xcode. GitHub runners have no Apple signing certificate, so the IPA is
-not signed.
+runner's default Xcode (Xcode 26.6 at the time of writing). GitHub runners
+have no Apple signing certificate, so the IPA is not signed.
 
 - **Tag a release:** push a `v*` tag that matches `MARKETING_VERSION` in
   `project.yml` (for example `v0.3.8`). The workflow builds
@@ -74,8 +74,9 @@ not signed.
   `raven-ios-v0.3.8.zip`, to the GitHub release for the tag. It creates the
   release when it does not exist yet.
 - **Add the IPA to an existing release:** open **Actions → Build iOS → Run
-  workflow** and enter its tag (for example `v0.3.7`). The workflow uploads
-  `raven-ios-v0.3.7-unsigned.ipa` to that release.
+  workflow** and enter the tag of a release that already exists (for example
+  `v0.3.7`). The workflow uploads `raven-ios-v0.3.7-unsigned.ipa` to that
+  release. The tag must start with `v` and match `MARKETING_VERSION`.
 
 To build the same IPA on your Mac, run `bash scripts/build-ipa.sh`. It writes
 `dist/raven-ios-v<version>-unsigned.ipa`.
@@ -117,7 +118,7 @@ refresh loads them again.
 | `Raven/Views/` | Home (downloads), Themes, Plugins, About, and shared glass components |
 | `Raven/Resources/Assets.xcassets/` | App icon and accent color |
 | `RavenTests/CatalogTests.swift` | Unit tests for catalog decoding and asset classification |
-| `scripts/build.sh`, `scripts/build-ipa.sh`, `scripts/make-icon.mjs` | Build helper, unsigned IPA builder, and app icon generator |
+| `scripts/build.sh`, `scripts/build-ipa.sh`, `scripts/simulator-udid.py`, `scripts/make-icon.mjs` | Build helper, unsigned IPA builder, simulator picker, and app icon generator |
 | `.github/workflows/ios.yml` | GitHub Actions: builds the app, runs the tests, publishes the unsigned IPA |
 
 ## Notes

@@ -58,6 +58,37 @@ The app icon is drawn by `scripts/make-icon.mjs` into
 `Raven/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png`; run
 `node scripts/make-icon.mjs` after changing the drawing.
 
+## GitHub Actions and the IPA
+
+`.github/workflows/ios.yml` (the **Build iOS** workflow) runs on every push and
+pull request. It builds the app, runs the unit tests on the iOS Simulator, and
+keeps the IPA as the `raven-ios-ipa` workflow artifact.
+
+The workflow builds an **unsigned IPA** on GitHub's macOS 26 runner with the
+latest Xcode. GitHub runners have no Apple signing certificate, so the IPA is
+not signed.
+
+- **Tag a release:** push a `v*` tag that matches `MARKETING_VERSION` in
+  `project.yml` (for example `v0.3.8`). The workflow builds
+  `raven-ios-v0.3.8-unsigned.ipa` and attaches it, with the source archive
+  `raven-ios-v0.3.8.zip`, to the GitHub release for the tag. It creates the
+  release when it does not exist yet.
+- **Add the IPA to an existing release:** open **Actions → Build iOS → Run
+  workflow** and enter its tag (for example `v0.3.7`). The workflow uploads
+  `raven-ios-v0.3.7-unsigned.ipa` to that release.
+
+To build the same IPA on your Mac, run `bash scripts/build-ipa.sh`. It writes
+`dist/raven-ios-v<version>-unsigned.ipa`.
+
+### Install the unsigned IPA
+
+The IPA is not signed, so iOS does not install it as it is. Sign it with your
+Apple ID first, for example with [AltStore](https://altstore.io) or
+[Sideloadly](https://sideloadly.io): add the IPA and your Apple ID, and the
+tool signs the app and installs it. A free Apple ID must refresh the app
+every 7 days. A signed IPA for the App Store or TestFlight needs an Apple
+Developer account and a build with your team in Xcode.
+
 ## Data sources
 
 The app reads the same public files as Raven itself:
@@ -86,7 +117,8 @@ refresh loads them again.
 | `Raven/Views/` | Home (downloads), Themes, Plugins, About, and shared glass components |
 | `Raven/Resources/Assets.xcassets/` | App icon and accent color |
 | `RavenTests/CatalogTests.swift` | Unit tests for catalog decoding and asset classification |
-| `scripts/build.sh`, `scripts/make-icon.mjs` | Build helper and app icon generator |
+| `scripts/build.sh`, `scripts/build-ipa.sh`, `scripts/make-icon.mjs` | Build helper, unsigned IPA builder, and app icon generator |
+| `.github/workflows/ios.yml` | GitHub Actions: builds the app, runs the tests, publishes the unsigned IPA |
 
 ## Notes
 

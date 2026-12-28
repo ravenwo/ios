@@ -21,7 +21,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-${{ github.ref }}
+  # A manual run for a release tag has its own group, so a push does not
+  # cancel it. Pull request runs cancel when the pull request gets a new push.
+  group: ios-${{ github.ref }}-${{ github.event_name }}-${{ inputs.release_tag }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -66,8 +68,8 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
 
-  test:
-    name: Unit tests
+  build:
+    name: Build and test
     needs: meta
     runs-on: macos-26
     steps:
@@ -98,18 +100,7 @@ jobs:
           echo "Simulator UDID: $device"
           xcodebuild test -project Raven.xcodeproj -scheme Raven \
             -destination "platform=iOS Simulator,id=$device"
-
-  build:
-    name: Build unsigned IPA
-    needs: meta
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v4
-      - name: Show the Xcode version
-        run: xcodebuild -version
-      - name: Install XcodeGen
-        run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
-      - name: Build the IPA
+      - name: Build the unsigned IPA
         run: bash scripts/build-ipa.sh dist
       - name: Show the IPA
         run: |
@@ -123,7 +114,7 @@ jobs:
 
   release:
     name: Attach the IPA to the release
-    needs: [meta, build, test]
+    needs: [meta, build]
     if: needs.meta.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:

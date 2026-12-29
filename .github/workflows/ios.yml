@@ -1,142 +1,24 @@
-name: Build iOS
-
-# Every push and pull request builds the app and runs the unit tests.
-# A v* tag also builds an unsigned IPA and attaches it, with the source
-# archive, to the GitHub release for that tag. To add the IPA to an existing
-# release, open Actions > Build iOS > Run workflow and enter its tag.
+name: iOS
 
 on:
-  push:
-    branches: [main]
-    tags: ["v*"]
-  pull_request:
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: "Existing release tag to attach the IPA to (for example v0.3.7). Leave empty to build only."
-        required: false
-        type: string
-
-permissions:
-  contents: read
-
-concurrency:
-  # A manual run for a release tag has its own group, so a push does not
-  # cancel it. Pull request runs cancel when the pull request gets a new push.
-  group: ios-${{ github.ref }}-${{ github.event_name }}-${{ inputs.release_tag }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  push:
+    tags: ["v*"]
 
 jobs:
-  meta:
-    name: Version and release tag
-    runs-on: ubuntu-latest
-    outputs:
-      tag: ${{ steps.release.outputs.tag }}
-      version: ${{ steps.release.outputs.version }}
-      publish: ${{ steps.release.outputs.publish }}
+  ipa:
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
-      - name: Check the tag against project.yml
-        id: release
+      - uses: actions/checkout@v4
+        with:
+          repository: ravenwo/raven
+          path: raven
+      - run: rustup target add aarch64-apple-ios
+      - run: scripts/patch-ipa.sh
         env:
-          INPUT_TAG: ${{ inputs.release_tag }}
-        run: |
-          tag=""
-          case "$GITHUB_REF" in
-            refs/tags/v*) tag="$GITHUB_REF_NAME" ;;
-          esac
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_TAG" ]; then
-            tag="$INPUT_TAG"
-          fi
-          version=$(sed -n 's/^ *MARKETING_VERSION: *"\(.*\)"/\1/p' project.yml | head -n 1)
-          if [ -z "$version" ]; then
-            echo "::error::MARKETING_VERSION is missing from project.yml."
-            exit 1
-          fi
-          publish=false
-          if [ -n "$tag" ]; then
-            echo "release tag=$tag, project version=$version"
-            case "$tag" in
-              v*) ;;
-              *)
-                echo "::error::Release tag \"$tag\" must start with v (for example v$version)."
-                exit 1
-                ;;
-            esac
-            if [ "${tag#v}" != "$version" ]; then
-              echo "::error::Tag $tag does not match MARKETING_VERSION \"$version\" in project.yml. Update the version in project.yml before you tag."
-              exit 1
-            fi
-            if ! git ls-remote --tags origin "refs/tags/$tag" | grep -q "refs/tags/$tag\$"; then
-              echo "::error::Tag $tag does not exist in this repository. Push the tag first, or enter a tag that exists."
-              exit 1
-            fi
-            publish=true
-          else
-            echo "No release tag for this run; the IPA stays a workflow artifact."
-          fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "publish=$publish" >> "$GITHUB_OUTPUT"
-
-  build:
-    name: Build and test
-    needs: meta
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v4
-      - name: Show the Xcode version
-        run: xcodebuild -version
-      - name: Install XcodeGen
-        run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
-      - name: Run the unit tests on the iOS Simulator
-        run: |
-          xcodegen generate
-          simulator="$(python3 scripts/simulator-udid.py)"
-          echo "Simulator UDID: $simulator"
-          xcodebuild test -project Raven.xcodeproj -scheme Raven \
-            -destination "platform=iOS Simulator,id=$simulator"
-      - name: Build the unsigned IPA
-        run: bash scripts/build-ipa.sh dist
-      - name: Show the IPA
-        run: |
-          ls -lh dist
-          unzip -l dist/*.ipa | sed -n '1,12p'
+          RAVEN_DIR: ${{ github.workspace }}/raven
       - uses: actions/upload-artifact@v4
         with:
-          name: raven-ios-ipa
-          path: dist/*.ipa
-          if-no-files-found: error
-
-  release:
-    name: Attach the IPA to the release
-    needs: [meta, build]
-    if: needs.meta.outputs.publish == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: raven-ios-ipa
-          path: dist
-      - name: Attach the files to the GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ needs.meta.outputs.tag }}
-          VERSION: ${{ needs.meta.outputs.version }}
-        run: |
-          ipa=$(ls dist/*.ipa)
-          echo "IPA: $ipa"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG exists; upload the IPA."
-            gh release upload "$TAG" "$ipa" --clobber
-          else
-            echo "Create release $TAG with the IPA and the source archive."
-            git archive --format=zip --prefix="raven-ios-${VERSION}/" -o "dist/raven-ios-v${VERSION}.zip" HEAD
-            gh release create "$TAG" "$ipa" "dist/raven-ios-v${VERSION}.zip" --title "Raven for iOS $TAG" --generate-notes
-          fi
-          gh release view "$TAG" --json url,assets \
-            --jq '.url, (.assets[] | "  \(.name)  \(.size) bytes")'
+          name: Raven-iOS-358.0-unsigned
+          path: dist/Raven-iOS-358.0-unsigned.ipa

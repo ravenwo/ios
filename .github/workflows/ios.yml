@@ -20,7 +20,7 @@ jobs:
       - name: Add the iOS Rust target
         run: rustup target add aarch64-apple-ios
       - name: Build the loader and patch the IPA
-        run: scripts/patch-ipa.sh
+        run: bash scripts/patch-ipa.sh
         env:
           RAVEN_DIR: ${{ github.workspace }}/raven
       - uses: actions/upload-artifact@v4

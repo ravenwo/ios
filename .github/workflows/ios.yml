@@ -5,6 +5,9 @@ on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: write
+
 jobs:
   ipa:
     runs-on: macos-14
@@ -14,11 +17,31 @@ jobs:
         with:
           repository: ravenwo/raven
           path: raven
-      - run: rustup target add aarch64-apple-ios
-      - run: scripts/patch-ipa.sh
+      - name: Add the iOS Rust target
+        run: rustup target add aarch64-apple-ios
+      - name: Build the loader and patch the IPA
+        run: scripts/patch-ipa.sh
         env:
           RAVEN_DIR: ${{ github.workspace }}/raven
       - uses: actions/upload-artifact@v4
         with:
           name: Raven-iOS-358.0-unsigned
           path: dist/Raven-iOS-358.0-unsigned.ipa
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ipa=dist/Raven-iOS-358.0-unsigned.ipa
+          sha=$(shasum -a 256 "$ipa" | awk '{print $1}')
+          notes="$RUNNER_TEMP/release-notes.md"
+          {
+            echo "Raven for iOS on Discord 358.0: the decrypted Discord iOS app (358.0) patched to load Raven, with the 68 bundled plugins from ravenwo/plugins v1.0.0."
+            echo
+            echo '- `Raven-iOS-358.0-unsigned.ipa`: unsigned IPA. Sideload it with AltStore, Sideloadly or TrollStore; your signing tool signs it with your own Apple ID or certificate.'
+            echo '- Inside: `Frameworks/libraven_loader.dylib` (the Raven loader, weak-linked from the Discord executable) and `Frameworks/libplm.plugins.so` (the bundled plugins). The Phoenix access gate, build expiry and viewer star are patched in `PhoenixFatClient.framework`, the launch switch in `main.jsbundle` is set to Phoenix, and `Info.plist` sets the minimum to iOS 16.0 without device restrictions.'
+            echo '- After Discord opens: Settings -> Raven for plugins. Liquid Glass: Themes -> Import from a link -> https://raw.githubusercontent.com/ravenwo/themes/main/themes/liquid-glass.theme.css, then turn Liquid Glass on.'
+            echo
+            echo "SHA-256: $sha"
+          } > "$notes"
+          gh release create "$GITHUB_REF_NAME" "$ipa" --title "Raven for iOS on Discord 358.0 (${GITHUB_REF_NAME})" --notes-file "$notes"

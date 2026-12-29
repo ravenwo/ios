@@ -5,12 +5,16 @@ inside it: a decrypted Discord Phoenix build with the Raven loader, the bundled 
 Raven's CSS themes (including Liquid Glass). It is not a separate chat app: it is the official
 Discord iOS build with Raven added, as an unsigned IPA you sideload and sign with your own tool.
 
-## Status
+## Releases
 
-The patch pipeline is here: `scripts/patch-ipa.sh` builds the Raven iOS loader
-(`libraven_loader.dylib` for `aarch64-apple-ios`) and the patcher on macOS, then patches a decrypted
-Discord 358.0 IPA. Building needs macOS with Xcode and a checkout of `ravenwo/raven` that has the
-mobile crates. No IPA is attached to Releases yet.
+The `iOS` workflow (`.github/workflows/ios.yml`) builds the IPA on a macOS runner: it adds the
+`aarch64-apple-ios` Rust target, builds `libraven_loader.dylib` and `raven-patcher` from
+`ravenwo/raven`, patches the decrypted Discord 358.0 IPA and attaches
+`Raven-iOS-358.0-unsigned.ipa` to the release for the pushed `v*` tag. Run it from the Actions tab
+with **Run workflow** to build the IPA without a release.
+
+The latest IPA is on [Releases](../../releases/latest). It is unsigned: sideload it with AltStore,
+Sideloadly or TrollStore, and your signing tool signs it with your own Apple ID or certificate.
 
 ## Build
 

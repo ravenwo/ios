@@ -37,11 +37,11 @@ jobs:
           raven=$(git -C raven rev-parse --short HEAD)
           notes="$RUNNER_TEMP/release-notes.md"
           {
-            echo "Raven for iOS on Discord 358.0: the decrypted Discord iOS app (358.0) patched to load Raven, with the 68 bundled plugins from ravenwo/plugins v1.0.0."
+            echo "Raven for iOS on Discord 358.0: the decrypted Discord iOS app (358.0) patched to load Raven, with the 69 bundled plugins from ravenwo/plugins v1.0.1 built as packed WebAssembly components."
             echo
             echo '- `Raven-iOS-358.0-unsigned.ipa`: unsigned IPA. Sideload it with AltStore, Sideloadly or TrollStore; your signing tool signs it with your own Apple ID or certificate.'
-            echo '- Inside: `Frameworks/libraven_loader.dylib` (the Raven loader, weak-linked from the Discord executable) and `Frameworks/libplm.plugins.so` (the bundled plugins). The Phoenix access gate, build expiry and viewer star are patched in `PhoenixFatClient.framework`, the launch switch in `main.jsbundle` is set to Phoenix, and `Info.plist` sets the minimum to iOS 16.0 without device restrictions.'
-            echo '- After Discord opens: Settings -> Raven, then turn on plugins and themes. Liquid Glass: Themes -> Import from a link -> https://raw.githubusercontent.com/ravenwo/themes/main/themes/liquid-glass.theme.css, then turn Liquid Glass on.'
+            echo '- Inside: `Frameworks/libraven_loader.dylib` (the Raven loader, weak-linked from the Discord executable) and `Frameworks/libplm.plugins.so` (the packed plugins; each manifest carries its platform label so only plugins that work on mobile start). The Phoenix access gate, build expiry and viewer star are patched in `PhoenixFatClient.framework`, the launch switch in `main.jsbundle` is set to Phoenix, and `Info.plist` sets the minimum to iOS 16.0 without device restrictions.'
+            echo '- After Discord opens: Settings -> Raven, then turn on plugins and themes. Liquid Glass is already under Themes: turn it on there, or install any theme tagged for mobile from the Theme Catalog (themes from ravenwo/themes). Custom Raven badge icons load from the repository art.'
             echo
             echo "SHA-256: $sha"
             echo "Built from ravenwo/raven at $raven."

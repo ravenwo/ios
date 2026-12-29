@@ -35,7 +35,8 @@ After Discord opens, turn on plugins and themes in **Settings -> Raven**.
 The patched IPA contains:
 
 - `Frameworks/libraven_loader.dylib`: the Raven loader, added to the app's executable.
-- `Frameworks/libplm.plugins.so`: the bundled plugins from `ravenwo/plugins` v1.0.0.
+- `Frameworks/libplm.plugins.so`: the packed plugins from `ravenwo/plugins` v1.0.1. The plugin scripts
+  check that each `.wasm` is a WebAssembly component; raw cargo modules do not load.
 - Discord's access gate and build expiry patched open.
 
 Discord 358.0 is the IPA the iOS locators were checked against. For Liquid Glass, open

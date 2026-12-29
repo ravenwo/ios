@@ -30,9 +30,7 @@ its SHA-256 (`3dc2d33a...`). Set `IPA=/path/to/Discord.ipa` to patch your own de
 
 ## Install
 
-Sideload the patched IPA with AltStore, Sideloadly or TrollStore; your signing tool signs it with
-your own Apple ID or certificate. After Discord opens, turn on plugins and themes in
-**Settings -> Raven**.
+After Discord opens, turn on plugins and themes in **Settings -> Raven**.
 
 The patched IPA contains:
 

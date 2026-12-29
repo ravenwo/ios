@@ -34,14 +34,22 @@ jobs:
         run: |
           ipa=dist/Raven-iOS-358.0-unsigned.ipa
           sha=$(shasum -a 256 "$ipa" | awk '{print $1}')
+          raven=$(git -C raven rev-parse --short HEAD)
           notes="$RUNNER_TEMP/release-notes.md"
           {
             echo "Raven for iOS on Discord 358.0: the decrypted Discord iOS app (358.0) patched to load Raven, with the 68 bundled plugins from ravenwo/plugins v1.0.0."
             echo
             echo '- `Raven-iOS-358.0-unsigned.ipa`: unsigned IPA. Sideload it with AltStore, Sideloadly or TrollStore; your signing tool signs it with your own Apple ID or certificate.'
             echo '- Inside: `Frameworks/libraven_loader.dylib` (the Raven loader, weak-linked from the Discord executable) and `Frameworks/libplm.plugins.so` (the bundled plugins). The Phoenix access gate, build expiry and viewer star are patched in `PhoenixFatClient.framework`, the launch switch in `main.jsbundle` is set to Phoenix, and `Info.plist` sets the minimum to iOS 16.0 without device restrictions.'
-            echo '- After Discord opens: Settings -> Raven for plugins. Liquid Glass: Themes -> Import from a link -> https://raw.githubusercontent.com/ravenwo/themes/main/themes/liquid-glass.theme.css, then turn Liquid Glass on.'
+            echo '- After Discord opens: Settings -> Raven, then turn on plugins and themes. Liquid Glass: Themes -> Import from a link -> https://raw.githubusercontent.com/ravenwo/themes/main/themes/liquid-glass.theme.css, then turn Liquid Glass on.'
             echo
             echo "SHA-256: $sha"
+            echo "Built from ravenwo/raven at $raven."
           } > "$notes"
-          gh release create "$GITHUB_REF_NAME" "$ipa" --title "Raven for iOS on Discord 358.0 (${GITHUB_REF_NAME})" --notes-file "$notes"
+          title="Raven for iOS on Discord 358.0 (${GITHUB_REF_NAME})"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$ipa" --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file "$notes"
+          else
+            gh release create "$GITHUB_REF_NAME" "$ipa" --title "$title" --notes-file "$notes"
+          fi

@@ -1,12 +1,4 @@
 #!/usr/bin/env bash
-# Builds Raven for iOS: patches a decrypted Discord 358.0 IPA with the Raven loader
-# and the bundled wasm plugins. Run on macOS with Xcode and Rust.
-#
-#   RAVEN_DIR    checkout of ravenwo/raven with the mobile crates (required)
-#   IPA          decrypted Discord IPA (default: the 358.0 mirror)
-#   IOS_LOADER   prebuilt libraven_loader.dylib (default: built here)
-#   PLUGINS_DIR  directory of .wasm plugins (default: ravenwo/plugins v1.0.0 zip)
-#   OUT          output IPA (default dist/Raven-iOS-358.0-unsigned.ipa)
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,7 +12,7 @@ mkdir -p "$BUILD/plugins" "$(dirname "$OUT")"
 
 if [ -z "${IOS_LOADER:-}" ]; then
   echo "Building the Raven iOS loader..."
-  (cd "$RAVEN_DIR" && IPHONEOS_DEPLOYMENT_TARGET=16.0 cargo build --release --target aarch64-apple-ios -p raven-loader)
+  (cd "$RAVEN_DIR" && IPHONEOS_DEPLOYMENT_TARGET=16.0 CARGO_TARGET_AARCH64_APPLE_IOS_RUSTFLAGS="-C link-arg=-Wl,-install_name,@rpath/libraven_loader.dylib" cargo build --release --target aarch64-apple-ios -p raven-loader)
   IOS_LOADER="$RAVEN_DIR/target/aarch64-apple-ios/release/libraven_loader.dylib"
 fi
 

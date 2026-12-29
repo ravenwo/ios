@@ -26,7 +26,7 @@ scripts/patch-ipa.sh              # writes dist/Raven-iOS-358.0-unsigned.ipa
 By default the script downloads the decrypted Discord 358.0 IPA from `dl.redeem.saarland` and checks
 its SHA-256 (`3dc2d33a...`). Set `IPA=/path/to/Discord.ipa` to patch your own decrypted copy,
 `IOS_LOADER=/path/to/libraven_loader.dylib` to reuse a built loader, and `PLUGINS_DIR` to use local
-`.wasm` plugins instead of the `ravenwo/plugins` v1.0.0 release.
+packed `.wasm` plugins instead of the `ravenwo/plugins` v1.0.1 release.
 
 ## Install
 
@@ -35,10 +35,12 @@ After Discord opens, turn on plugins and themes in **Settings -> Raven**.
 The patched IPA contains:
 
 - `Frameworks/libraven_loader.dylib`: the Raven loader, added to the app's executable.
-- `Frameworks/libplm.plugins.so`: the packed plugins from `ravenwo/plugins` v1.0.1. The plugin scripts
+- `Frameworks/libplm.plugins.so`: the packed plugins from `ravenwo/plugins` v1.0.1. The plugin scripts
   check that each `.wasm` is a WebAssembly component; raw cargo modules do not load.
 - Discord's access gate and build expiry patched open.
 
-Discord 358.0 is the IPA the iOS locators were checked against. For Liquid Glass, open
-**Settings -> Raven -> Themes -> Import from a link** and paste
-`https://raw.githubusercontent.com/ravenwo/themes/main/themes/liquid-glass.theme.css`.
+Discord 358.0 is the IPA the iOS locators were checked against. Liquid Glass ships with the app:
+open **Settings -> Raven -> Themes** and turn on **Liquid Glass**, or install a theme from the
+**Theme Catalog** (the themes from `ravenwo/themes` tagged for mobile). Raven checks each plugin's
+platform label, so desktop-only plugins are listed as unsupported instead of failing to load, and
+custom Raven badge icons load their art from the Raven repository.

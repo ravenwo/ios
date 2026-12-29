@@ -20,7 +20,7 @@ mkdir -p "$BUILD/plugins" "$(dirname "$OUT")"
 
 if [ -z "${IOS_LOADER:-}" ]; then
   echo "Building the Raven iOS loader..."
-  (cd "$RAVEN_DIR" && cargo build --release --target aarch64-apple-ios -p raven-loader)
+  (cd "$RAVEN_DIR" && IPHONEOS_DEPLOYMENT_TARGET=16.0 cargo build --release --target aarch64-apple-ios -p raven-loader)
   IOS_LOADER="$RAVEN_DIR/target/aarch64-apple-ios/release/libraven_loader.dylib"
 fi
 
